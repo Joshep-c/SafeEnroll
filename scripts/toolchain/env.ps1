@@ -17,8 +17,8 @@ $safeEnrollVerusPath = Get-ChildItem -LiteralPath $safeEnrollVerusRoot -Filter "
 $safeEnrollPathEntries = @((Join-Path $env:CARGO_HOME 'bin'))
 if ($safeEnrollVerusPath) { $safeEnrollPathEntries += $safeEnrollVerusPath.DirectoryName }
 $safeEnrollExistingPathEntries = @()
-if (-not [string]::IsNullOrWhiteSpace($env:Path)) {
-    $safeEnrollExistingPathEntries = @($env:Path.Split([IO.Path]::PathSeparator) | Where-Object { $_ })
+if (-not [string]::IsNullOrWhiteSpace($env:PATH)) {
+    $safeEnrollExistingPathEntries = @($env:PATH.Split([IO.Path]::PathSeparator) | Where-Object { $_ })
 }
 $safeEnrollCombinedPathEntries = @($safeEnrollPathEntries) + @($safeEnrollExistingPathEntries)
-$env:Path = ($safeEnrollCombinedPathEntries | Select-Object -Unique) -join [IO.Path]::PathSeparator
+$env:PATH = ($safeEnrollCombinedPathEntries | Select-Object -Unique) -join [IO.Path]::PathSeparator
