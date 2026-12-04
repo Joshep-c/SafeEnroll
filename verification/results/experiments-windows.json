@@ -1,0 +1,334 @@
+[
+  {
+    "scenario": "normal",
+    "group_ids": [
+      1
+    ],
+    "protected": {
+      "requests": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "capacity": 30,
+      "initial_occupied": 0,
+      "final_occupied": 1,
+      "initial_available": 30,
+      "final_available": 29,
+      "violations": [],
+      "elapsed_ms": 0.1628
+    },
+    "reference": {
+      "requests": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "capacity": 30,
+      "initial_occupied": 0,
+      "final_occupied": 1,
+      "initial_available": 30,
+      "final_available": 29,
+      "violations": [],
+      "elapsed_ms": 0.037700000000000004
+    }
+  },
+  {
+    "scenario": "exact",
+    "group_ids": [
+      1
+    ],
+    "protected": {
+      "requests": 30,
+      "accepted": 30,
+      "rejected": 0,
+      "capacity": 30,
+      "initial_occupied": 0,
+      "final_occupied": 30,
+      "initial_available": 30,
+      "final_available": 0,
+      "violations": [],
+      "elapsed_ms": 3.8417999999999997
+    },
+    "reference": {
+      "requests": 30,
+      "accepted": 30,
+      "rejected": 0,
+      "capacity": 30,
+      "initial_occupied": 0,
+      "final_occupied": 30,
+      "initial_available": 30,
+      "final_available": 0,
+      "violations": [],
+      "elapsed_ms": 0.34680000000000005
+    }
+  },
+  {
+    "scenario": "over-demand",
+    "group_ids": [
+      1
+    ],
+    "protected": {
+      "requests": 100,
+      "accepted": 30,
+      "rejected": 70,
+      "capacity": 30,
+      "initial_occupied": 0,
+      "final_occupied": 30,
+      "initial_available": 30,
+      "final_available": 0,
+      "violations": [],
+      "elapsed_ms": 4.012499999999999
+    },
+    "reference": {
+      "requests": 100,
+      "accepted": 100,
+      "rejected": 0,
+      "capacity": 30,
+      "initial_occupied": 0,
+      "final_occupied": 100,
+      "initial_available": 30,
+      "final_available": -70,
+      "violations": [
+        "capacidad",
+        "aceptación indebida",
+        "ocupación final"
+      ],
+      "elapsed_ms": 1.2003000000000001
+    }
+  },
+  {
+    "scenario": "over-demand",
+    "group_ids": [
+      1
+    ],
+    "protected": {
+      "requests": 1000,
+      "accepted": 30,
+      "rejected": 970,
+      "capacity": 30,
+      "initial_occupied": 0,
+      "final_occupied": 30,
+      "initial_available": 30,
+      "final_available": 0,
+      "violations": [],
+      "elapsed_ms": 152.3326
+    },
+    "reference": {
+      "requests": 1000,
+      "accepted": 1000,
+      "rejected": 0,
+      "capacity": 30,
+      "initial_occupied": 0,
+      "final_occupied": 1000,
+      "initial_available": 30,
+      "final_available": -970,
+      "violations": [
+        "capacidad",
+        "aceptación indebida",
+        "ocupación final"
+      ],
+      "elapsed_ms": 21.3234
+    }
+  },
+  {
+    "scenario": "last-seat",
+    "group_ids": [
+      1
+    ],
+    "protected": {
+      "requests": 2,
+      "accepted": 1,
+      "rejected": 1,
+      "capacity": 2,
+      "initial_occupied": 1,
+      "final_occupied": 2,
+      "initial_available": 1,
+      "final_available": 0,
+      "violations": [],
+      "elapsed_ms": 0.16
+    },
+    "reference": {
+      "requests": 2,
+      "accepted": 2,
+      "rejected": 0,
+      "capacity": 2,
+      "initial_occupied": 1,
+      "final_occupied": 3,
+      "initial_available": 1,
+      "final_available": -1,
+      "violations": [
+        "capacidad",
+        "aceptación indebida",
+        "ocupación final"
+      ],
+      "elapsed_ms": 0.13870000000000002
+    }
+  },
+  {
+    "scenario": "duplicate",
+    "group_ids": [
+      1
+    ],
+    "protected": {
+      "requests": 2,
+      "accepted": 1,
+      "rejected": 1,
+      "capacity": 30,
+      "initial_occupied": 0,
+      "final_occupied": 1,
+      "initial_available": 30,
+      "final_available": 29,
+      "violations": [],
+      "elapsed_ms": 0.1834
+    },
+    "reference": {
+      "requests": 2,
+      "accepted": 2,
+      "rejected": 0,
+      "capacity": 30,
+      "initial_occupied": 0,
+      "final_occupied": 2,
+      "initial_available": 30,
+      "final_available": 28,
+      "violations": [
+        "unicidad",
+        "cruces",
+        "aceptación indebida",
+        "ocupación final"
+      ],
+      "elapsed_ms": 0.18919999999999998
+    }
+  },
+  {
+    "scenario": "same-workshop",
+    "group_ids": [
+      1,
+      2
+    ],
+    "protected": {
+      "requests": 2,
+      "accepted": 1,
+      "rejected": 1,
+      "capacity": 60,
+      "initial_occupied": 0,
+      "final_occupied": 1,
+      "initial_available": 60,
+      "final_available": 59,
+      "violations": [],
+      "elapsed_ms": 0.1137
+    },
+    "reference": {
+      "requests": 2,
+      "accepted": 2,
+      "rejected": 0,
+      "capacity": 60,
+      "initial_occupied": 0,
+      "final_occupied": 2,
+      "initial_available": 60,
+      "final_available": 58,
+      "violations": [
+        "unicidad",
+        "aceptación indebida",
+        "ocupación final"
+      ],
+      "elapsed_ms": 0.0965
+    }
+  },
+  {
+    "scenario": "overlap",
+    "group_ids": [
+      15,
+      17
+    ],
+    "protected": {
+      "requests": 2,
+      "accepted": 1,
+      "rejected": 1,
+      "capacity": 60,
+      "initial_occupied": 0,
+      "final_occupied": 1,
+      "initial_available": 60,
+      "final_available": 59,
+      "violations": [],
+      "elapsed_ms": 0.1324
+    },
+    "reference": {
+      "requests": 2,
+      "accepted": 2,
+      "rejected": 0,
+      "capacity": 60,
+      "initial_occupied": 0,
+      "final_occupied": 2,
+      "initial_available": 60,
+      "final_available": 58,
+      "violations": [
+        "cruces",
+        "aceptación indebida",
+        "ocupación final"
+      ],
+      "elapsed_ms": 0.12329999999999999
+    }
+  },
+  {
+    "scenario": "adjacent",
+    "group_ids": [
+      1,
+      199
+    ],
+    "protected": {
+      "requests": 2,
+      "accepted": 2,
+      "rejected": 0,
+      "capacity": 60,
+      "initial_occupied": 0,
+      "final_occupied": 2,
+      "initial_available": 60,
+      "final_available": 58,
+      "violations": [],
+      "elapsed_ms": 0.0986
+    },
+    "reference": {
+      "requests": 2,
+      "accepted": 2,
+      "rejected": 0,
+      "capacity": 60,
+      "initial_occupied": 0,
+      "final_occupied": 2,
+      "initial_available": 60,
+      "final_available": 58,
+      "violations": [],
+      "elapsed_ms": 0.0753
+    }
+  },
+  {
+    "scenario": "idempotent",
+    "group_ids": [
+      1
+    ],
+    "protected": {
+      "requests": 2,
+      "accepted": 2,
+      "rejected": 0,
+      "capacity": 30,
+      "initial_occupied": 0,
+      "final_occupied": 1,
+      "initial_available": 30,
+      "final_available": 29,
+      "violations": [],
+      "elapsed_ms": 0.1341
+    },
+    "reference": {
+      "requests": 2,
+      "accepted": 2,
+      "rejected": 0,
+      "capacity": 30,
+      "initial_occupied": 0,
+      "final_occupied": 2,
+      "initial_available": 30,
+      "final_available": 28,
+      "violations": [
+        "unicidad",
+        "cruces",
+        "idempotencia"
+      ],
+      "elapsed_ms": 0.1001
+    }
+  }
+]

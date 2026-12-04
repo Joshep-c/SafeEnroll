@@ -1,0 +1,68 @@
+[
+  {
+    "mutacion": "sobrecupo",
+    "resultado": "detectado",
+    "salida": [
+      "error: postcondition not satisfied",
+      "verification results:: 55 verified, 1 errors",
+      "error: aborting due to 1 previous error"
+    ]
+  },
+  {
+    "mutacion": "rechazar-validas",
+    "resultado": "detectado",
+    "salida": [
+      "error: postcondition not satisfied",
+      "verification results:: 55 verified, 1 errors",
+      "error: aborting due to 1 previous error"
+    ]
+  },
+  {
+    "mutacion": "duplicidad",
+    "resultado": "detectado",
+    "salida": [
+      "error: postcondition not satisfied",
+      "error: postcondition not satisfied",
+      "verification results:: 55 verified, 1 errors",
+      "error: aborting due to 2 previous errors"
+    ]
+  },
+  {
+    "mutacion": "cruce",
+    "resultado": "detectado",
+    "salida": [
+      "error: postcondition not satisfied",
+      "error: postcondition not satisfied",
+      "verification results:: 55 verified, 1 errors",
+      "error: aborting due to 2 previous errors"
+    ]
+  },
+  {
+    "mutacion": "precedencia",
+    "resultado": "detectado",
+    "salida": [
+      "error: postcondition not satisfied",
+      "verification results:: 55 verified, 1 errors",
+      "error: aborting due to 1 previous error"
+    ]
+  },
+  {
+    "mutacion": "rechazo-modifica",
+    "resultado": "detectado",
+    "salida": [
+      "error: postcondition not satisfied",
+      "error: postcondition not satisfied",
+      "verification results:: 55 verified, 1 errors",
+      "error: aborting due to 2 previous errors"
+    ]
+  },
+  {
+    "mutacion": "idempotencia",
+    "resultado": "detectado",
+    "salida": [
+      "error: postcondition not satisfied",
+      "verification results:: 55 verified, 1 errors",
+      "error: aborting due to 1 previous error"
+    ]
+  }
+]
