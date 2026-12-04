@@ -8,6 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -15,20 +16,20 @@ jobs:
       - name: Install the pinned toolchain
         shell: pwsh
         run: ./scripts/toolchain/bootstrap.ps1
-      - name: Check verifier controls
-        shell: pwsh
-        run: ./scripts/toolchain/smoke.ps1
-      - name: Verify and compile the application
+      - name: Fetch the locked crates
         shell: pwsh
         run: |
           . ./scripts/toolchain/env.ps1
-          cargo verus build --locked
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          verus verification/concurrency/precedence.rs
-      - name: Run empirical checks
+          cargo fetch --locked
+          exit $LASTEXITCODE
+      - name: Verify, test and evaluate mutations
         shell: pwsh
-        run: |
-          . ./scripts/toolchain/env.ps1
-          cargo test --workspace --locked
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node --check web/app.js
+        run: ./scripts/ci.ps1
+      - name: Preserve verification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: safeenroll-verification
+          path: .tools/ci-evidence
+          include-hidden-files: true
+          if-no-files-found: warn

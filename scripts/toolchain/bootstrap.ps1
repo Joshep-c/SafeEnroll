@@ -37,7 +37,7 @@ if (-not (Test-Path -LiteralPath $rustup -PathType Leaf)) {
 $toolchainFile = Get-Content -LiteralPath (Join-Path $safeEnrollRoot 'rust-toolchain.toml') -Raw
 $rustVersion = [regex]::Match($toolchainFile, '(?m)^channel\s*=\s*"([^"]+)"').Groups[1].Value
 if (-not $rustVersion) { throw 'Falta la versión fijada de Rust.' }
-& $rustup toolchain install $rustVersion --profile minimal --component rustfmt --component clippy
+& $rustup toolchain install $rustVersion --profile minimal --component rustfmt --component clippy --component rustc-dev --component llvm-tools
 if ($LASTEXITCODE -ne 0) { throw "No se pudo instalar Rust $rustVersion." }
 
 $asset = "verus-$safeEnrollVerusVersion-$safeEnrollPlatform.zip"
