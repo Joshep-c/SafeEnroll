@@ -70,7 +70,7 @@ node scripts/browser-check.cjs
 
 ## Entrega y limitaciones
 
-El [guion de demostración de tres minutos](demo.md) prioriza evidencias precomputadas. La [guía de CI y publicación](publicacion.md) detalla la verificación local y el envío remoto. En este cierre, CI pasó localmente en Windows; GitHub Actions no se ejecutó porque requiere publicar el commit en el remoto, y no se hizo push. `origin/main` aparece como `[gone]`, por lo que el destino remoto debe confirmarse antes del primer envío.
+El [guion de demostración de tres minutos](demo.md) prioriza evidencias precomputadas. La [guía de CI y publicación](publicacion.md) detalla la verificación local y el envío remoto. CI pasó localmente en Windows y GitHub Actions pasó en Ubuntu 24.04 para `d41762545c7290a619e2f802818bdaae4b436b0b`, corrida [47380985134](https://github.com/Joshep-c/SafeEnroll/actions/runs/47380985134). Se conservaron ambos conjuntos de evidencias. El commit posterior solo actualiza este informe con el resultado remoto.
 
 La aplicación no guarda matrículas entre reinicios, no integra padrón o identidad institucionales y no certifica disponibilidad de producción. P10 continúa parcial. No se afirma rendimiento comparativo, equidad FIFO, progreso ni escalabilidad de múltiples instancias. El PDD Kit oficial no se ejecutó; esta entrega documenta una adaptación local.
 
@@ -88,3 +88,5 @@ La aplicación no guarda matrículas entre reinicios, no integra padrón o ident
 | `ef2dd43` | Componentes Verus fijados y CI local completo con artefactos. |
 | `2213fcc` | Publicación condicionada a autorización y exclusión de secretos locales. |
 | `f78753d` | Informe consolidado, matriz de trazabilidad y guion de demostración. |
+| `e5bba60` | README de entrada con instalación, stack, verificación y capturas. |
+| `c18511e`, `168e6fa`, `d417625` | Correcciones de bootstrap Linux descubiertas y cerradas en GitHub Actions. |

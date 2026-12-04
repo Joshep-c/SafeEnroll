@@ -12,7 +12,7 @@ cargo fetch --locked
 
 El script deja un directorio por ejecución en `.tools/ci-evidence/`. Registra la revisión, controles de Verus, compilación verificada, pruebas, diagnósticos de P10 y mutaciones. Un fallo inesperado del verificador, de las pruebas o de la clasificación de los siete mutantes falla el job. Los jobs de GitHub conservan esos registros en el artefacto `safeenroll-verification`.
 
-La verificación local usa Windows x64. La primera ejecución en `ubuntu-24.04` queda pendiente. El workflow usa `Cargo.lock`, Rust 1.100.0 y los archivos oficiales de Verus con huella fijada por plataforma. Las acciones externas se fijan por commit. [Upload Artifact v4.6.2](https://github.com/actions/upload-artifact/releases/tag/v4.6.2).
+La verificación local usa Windows x64. La ejecución remota de `ubuntu-24.04` pasó en el commit `d41762545c7290a619e2f802818bdaae4b436b0b`, corrida [47380985134](https://github.com/Joshep-c/SafeEnroll/actions/runs/47380985134). Ese primer ciclo detectó que el bootstrap debía tolerar y escribir el `PATH` nativo en PowerShell Linux y que el código de salida del rechazo formal esperado debía limpiarse después de validar todos los resultados. El job exitoso conservó el artefacto `safeenroll-verification`. El workflow usa `Cargo.lock`, Rust 1.100.0 y el artefacto oficial de Verus con huella SHA-256 fijada por plataforma. Las acciones externas se fijan por commit. [Upload Artifact v4.6.2](https://github.com/actions/upload-artifact/releases/tag/v4.6.2).
 
 ## Publicar cuando haya autorización
 
