@@ -1,6 +1,6 @@
 # SafeEnroll · Artefacto de intención del MVP
 
-**Estado:** D1–D10 aprobadas por el solicitante en la instrucción de inicio. Los [contratos Verus y la frontera de confianza](contratos-verus.md) requieren aprobación antes de implementar el núcleo. La configuración, el catálogo histórico y los workflows se preparan en paralelo. El [diagnóstico inicial](diagnostico.md) registra la investigación del kit oficial y la procedencia del horario.
+**Estado:** D1–D10 aprobadas por el solicitante en la instrucción de inicio. El 4 de diciembre de 2026 el solicitante aprobó los [contratos Verus P01–P12 y la frontera de confianza](contratos-verus.md). Se puede implementar y verificar contra esa revisión. Cualquier cambio de alcance de P10 o un reemplazo de su mecanismo verificable por una sección crítica confiada requiere una nueva decisión. El [diagnóstico inicial](diagnostico.md) registra la investigación del kit oficial y la procedencia del horario.
 
 SafeEnroll usa una adaptación local mediante Codex del flujo publicado por [Microsoft Research](https://www.microsoft.com/en-us/research/blog/formally-verifying-agent-written-full-stack-web-apps-with-pdd-kit/) y [GitHub Next](https://githubnext.com/projects/pdd-kit/), con [Verus](https://verus-lang.github.io/verus/guide/) para verificar el mismo código de dominio que ejecutará el servidor Axum.
 

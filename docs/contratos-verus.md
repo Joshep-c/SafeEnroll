@@ -1,6 +1,6 @@
 # Contratos de matrícula para revisión
 
-**Estado pendiente de aprobación humana.** D1–D10 ya están aprobadas. Este documento propone los contratos y la frontera de confianza del MVP. Los bloques de especificación son borradores de revisión. Sus demostraciones, la integración y los ensayos quedan pendientes.
+**Aprobación humana recibida el 4 de diciembre de 2026.** El solicitante confirmó los contratos P01–P12, la semántica de resultados y la frontera de confianza de este documento. Sus demostraciones, la integración y los ensayos quedan pendientes. D1–D10 conservan su aprobación previa.
 
 ## Dominio y proyección de estado
 
@@ -128,4 +128,4 @@ La garantía es de seguridad para las llamadas del objeto en una ejecución. FIF
 | Axum y Tokio | El adaptador transporta fielmente estudiante, período, clave y grupo al objeto compartido. Envía el resultado devuelto tras liberar el lock. El planificador ejecuta el acceso síncrono de forma que no retenga el handle durante un `await`. El servidor comparte una sola instancia del objeto y la interfaz usa identidades sintéticas sin autenticación. | Pruebas con el router real, lecturas mientras se matricula, respuestas perdidas y reintentos. Comprobación de que disponibilidad y altas pasan por el mismo objeto. |
 | Plataforma y recursos | La ejecución proporciona memoria y recursos suficientes para terminar cada operación analizada. La terminación del proceso separa historiales y descarta los datos en memoria de acuerdo con D8. | Pruebas acotadas de carga y de reinicio, con alcance explícito. |
 
-La aprobación solicitada abarca la tabla de resultados y su precedencia, las consultas en instantánea, los contratos propuestos P01–P12 y la frontera anterior. D1–D10 sirven como base. Si el ensayo muestra que el lock de `vstd` no permite probar y ejecutar el protocolo propuesto en el mismo crate, se documentará la brecha y se pedirá una decisión humana antes de introducir una sección crítica de confianza o cambiar el alcance de P10.
+La aprobación abarca la tabla de resultados y su precedencia, las consultas en instantánea, los contratos P01–P12 y la frontera anterior. D1–D10 sirven como base. Si el ensayo muestra que el lock de `vstd` no permite probar y ejecutar el protocolo propuesto en el mismo crate, se documentará la brecha y se pedirá una decisión humana antes de introducir una sección crítica de confianza o cambiar el alcance de P10.
