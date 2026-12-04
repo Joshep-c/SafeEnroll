@@ -16,5 +16,5 @@ $safeEnrollVerusPath = Get-ChildItem -LiteralPath $safeEnrollVerusRoot -Filter "
     Select-Object -First 1
 $safeEnrollPathEntries = @((Join-Path $env:CARGO_HOME 'bin'))
 if ($safeEnrollVerusPath) { $safeEnrollPathEntries += $safeEnrollVerusPath.DirectoryName }
-$env:Path = ($safeEnrollPathEntries + $env:Path.Split([IO.Path]::PathSeparator) |
+$env:PATH = ($safeEnrollPathEntries + $env:PATH.Split([IO.Path]::PathSeparator) |
     Select-Object -Unique) -join [IO.Path]::PathSeparator
