@@ -1,3 +1,8 @@
 /.tools/
 /target/
 **/__pycache__/
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
