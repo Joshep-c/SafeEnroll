@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SafeEnroll · Talleres extracurriculares</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-content">
+      <a class="wordmark" href="/" aria-label="Inicio de SafeEnroll">SafeEnroll</a>
+      <nav aria-label="Secciones">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#matriculas">Matrículas</a>
+        <a href="#laboratorio">Laboratorio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="period">UNSA · Horario histórico 2026-III</p>
+        <h1 id="page-title">Talleres extracurriculares</h1>
+        <p>Consulta los horarios y practica una matrícula con un estudiante ficticio.</p>
+      </div>
+      <div class="student-picker">
+        <label for="student">Estudiante ficticio</label>
+        <input id="student" list="student-list" placeholder="Selecciona un código" autocomplete="off" disabled>
+        <datalist id="student-list"></datalist>
+        <small>Identidades y cupos de demostración</small>
+      </div>
+    </section>
+
+    <div class="enrollment-layout">
+      <section id="catalogo" aria-labelledby="catalog-title">
+        <div class="section-heading">
+          <h2 id="catalog-title">Catálogo de grupos</h2>
+          <p id="catalog-count" class="muted" aria-live="polite">Cargando catálogo…</p>
+        </div>
+        <form class="filters" id="catalog-filter" role="search">
+          <label>Buscar taller o grupo<input id="workshop-search" type="search" placeholder="Por ejemplo, Marinera"></label>
+          <label>Día
+            <select id="day-filter">
+              <option value="">Todos los días</option>
+              <option value="1">Lunes</option><option value="2">Martes</option>
+              <option value="3">Miércoles</option><option value="4">Jueves</option>
+              <option value="5">Viernes</option><option value="6">Sábado</option>
+              <option value="7">Domingo</option>
+            </select>
+          </label>
+        </form>
+        <div id="group-list" class="group-list"></div>
+        <button class="secondary" type="button" id="show-more" hidden>Ver más grupos</button>
+      </section>
+
+      <aside id="matriculas" aria-labelledby="enrollments-title">
+        <h2 id="enrollments-title">Matrículas</h2>
+        <p id="enrollment-status" role="status">Selecciona un estudiante ficticio.</p>
+        <ul id="enrollment-list" class="enrollment-list"></ul>
+      </aside>
+    </div>
+
+    <section id="laboratorio" class="laboratory" aria-labelledby="lab-title">
+      <div>
+        <h2 id="lab-title">Laboratorio de concurrencia</h2>
+        <p>Compara una ejecución aislada de SafeEnroll con una referencia que separa la comprobación de la escritura. El experimento no altera las matrículas de demostración.</p>
+      </div>
+      <form id="lab-form" class="lab-form">
+        <label>Escenario
+          <select id="scenario">
+            <option value="last-seat">Último cupo</option>
+            <option value="normal">Matrícula normal</option>
+            <option value="exact">Capacidad exacta</option>
+            <option value="over-demand">Sobredemanda</option>
+            <option value="duplicate">Matrícula duplicada</option>
+            <option value="same-workshop">Dos grupos del mismo taller</option>
+            <option value="overlap">Cruce de horarios</option>
+            <option value="adjacent">Horarios contiguos</option>
+            <option value="idempotent">Reintento idempotente</option>
+          </select>
+        </label>
+        <label>Solicitudes en sobredemanda
+          <select id="request-count" disabled><option value="100">100</option><option value="1000">1 000</option></select>
+        </label>
+        <button type="submit" id="run-lab">Ejecutar experimento</button>
+      </form>
+      <p id="lab-status" role="status"></p>
+      <div id="lab-results" class="lab-results"></div>
+    </section>
+  </main>
+</body>
+</html>
