@@ -98,7 +98,7 @@ function renderGroups() {
   const day = Number(controls.day.value);
   const matching = groups.filter((group) => searchText(group.label).includes(term) &&
     (!day || group.sessions.some((session) => session.weekday === day)));
-  controls.count.textContent = `${number.format(matching.length)} grupos`;
+  controls.count.textContent = matching.length === 1 ? "1 grupo" : `${number.format(matching.length)} grupos`;
   controls.groups.replaceChildren(...matching.slice(0, shown).map(renderGroup));
   if (matching.length === 0) {
     controls.groups.append(element("p", "Prueba otro nombre o día.", "group"));
@@ -118,7 +118,9 @@ async function refreshEnrollments() {
   const labels = new Map(groups.map((group) => [group.id, group.label]));
   controls.enrollments.replaceChildren(...records.map((record) =>
     element("li", labels.get(record.group) ?? `Grupo ${record.group}`)));
-  if (records.length === 0) status(controls.enrollmentStatus, "Este estudiante aún no tiene matrículas.");
+  status(controls.enrollmentStatus, records.length === 0
+    ? "Este estudiante aún no tiene matrículas."
+    : `Matrículas de ${selected}`);
 }
 
 async function enroll(group) {
@@ -150,12 +152,14 @@ async function enroll(group) {
   if (selected === student) status(controls.enrollmentStatus, outcome.message, !outcome.confirmed);
 }
 
-function renderLabArm(title, metrics) {
+function renderLabArm(title, metrics, maximum) {
   const article = element("article", undefined, "lab-result");
   article.append(element("h3", title));
   const meter = element("meter");
-  meter.max = Math.max(1, metrics.capacity, metrics.final_occupied);
+  meter.max = maximum;
   meter.value = metrics.final_occupied;
+  meter.high = metrics.capacity;
+  meter.optimum = 0;
   meter.setAttribute("aria-label", `Ocupación final ${metrics.final_occupied} frente a ${metrics.capacity} cupos`);
   article.append(meter);
   const summary = element("dl");
@@ -204,8 +208,10 @@ byId("lab-form").addEventListener("submit", async (event) => {
     const payload = { scenario: controls.scenario.value };
     if (payload.scenario === "over-demand") payload.requests = Number(controls.requestCount.value);
     const result = await json("/api/lab/run", post(payload));
-    controls.labResults.replaceChildren(renderLabArm("SafeEnroll", result.protected),
-      renderLabArm("Referencia", result.reference));
+    const maximum = Math.max(1, result.protected.capacity, result.reference.capacity,
+      result.protected.final_occupied, result.reference.final_occupied);
+    controls.labResults.replaceChildren(renderLabArm("SafeEnroll", result.protected, maximum),
+      renderLabArm("Referencia", result.reference, maximum));
     status(controls.labStatus, `Ejecución terminada. Grupos evaluados ${result.group_ids.join(", ")}.`);
   } catch {
     status(controls.labStatus, "No se pudo ejecutar el experimento. Vuelve a intentarlo.", true);

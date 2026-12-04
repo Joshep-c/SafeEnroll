@@ -1,0 +1,44 @@
+{
+  "browser": "158.0.8127.109",
+  "checks": [
+    "Catálogo, padrón, horarios, ambientes, filtros y grupo observado",
+    "Alta, consulta, última plaza desde dos pestañas, duplicidad y cruce",
+    "Navegación y laboratorio aislado con resultados de 100 solicitudes",
+    "Vista a 390 px, sin desborde, con navegación y matrícula"
+  ],
+  "console_errors": [],
+  "laboratory": {
+    "scenario": "over-demand",
+    "group_ids": [
+      1
+    ],
+    "protected": {
+      "requests": 100,
+      "accepted": 30,
+      "rejected": 70,
+      "capacity": 30,
+      "initial_occupied": 0,
+      "final_occupied": 30,
+      "initial_available": 30,
+      "final_available": 0,
+      "violations": [],
+      "elapsed_ms": 5.0081999999999995
+    },
+    "reference": {
+      "requests": 100,
+      "accepted": 100,
+      "rejected": 0,
+      "capacity": 30,
+      "initial_occupied": 0,
+      "final_occupied": 100,
+      "initial_available": 30,
+      "final_available": -70,
+      "violations": [
+        "capacidad",
+        "aceptación indebida",
+        "ocupación final"
+      ],
+      "elapsed_ms": 1.0602
+    }
+  }
+}
