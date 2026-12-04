@@ -15,12 +15,20 @@ En `vstd` 0.0.0-2026-11-29-0413, `acquire_write` retira de una `PCell` el valor 
 
 P10 tiene evidencia mecánica del historial secuencial publicado y del lema de precedencia. La correspondencia entre los intervalos de las llamadas públicas y el `store(false)` interno queda como argumento de composición revisado en el código. El contrato público de `release_write` exige el invariante del valor publicado y no expone un evento o callback para probar esa correspondencia dentro del cliente. Sigue pendiente el teorema mecánico que una todas estas premisas con los intervalos observables. La prueba tampoco garantiza progreso, ausencia de interbloqueo ni orden FIFO. [Contrato de `WriteHandle`](https://verus-lang.github.io/verus/verusdoc/vstd/rwlock/struct.WriteHandle.html).
 
+## Ensayo de acceso al punto atómico
+
+El control positivo de `publication_hook.rs` retiene el permiso de un `PAtomicU64` en un `AtomicInvariant`. Verus comprueba que el `store` y la extensión exacta de la secuencia fantasma se producen dentro del mismo bloque atómico. El control negativo intenta abrir el invariante cliente alrededor de `WriteHandle::release_write`. Verus rechaza esa llamada con `open_atomic_invariant cannot contain non-atomic operations`. El diagnóstico apunta a `handle.release_write(value)`. Aunque la implementación interna publica atómicamente, el cliente no puede usar toda la llamada como la instrucción atómica de su propio invariante. [Código del ensayo](publication_hook.rs), [Invariantes atómicos de Verus](https://verus-lang.github.io/verus/verusdoc/vstd/macro.open_atomic_invariant.html).
+
+Una extensión upstream que exponga una actualización lógicamente atómica en el `store(false)` permitiría adjuntar el recurso de historial sin cambiar el punto acordado. Otra opción es verificar un candado exclusivo que transfiera el permiso de una `PCell` y actualice el historial en el mismo atómico de liberación. Esta última opción reutiliza las primitivas de `vstd`, pero cambia el mecanismo aprobado. El ensayo positivo verifica el patrón de actualización y todavía no demuestra ese candado completo. [Especificaciones atómicas](https://verus-lang.github.io/verus/guide/logatom-spec.html).
+
 ## Reproducción
 
 ```powershell
 . ./scripts/toolchain/env.ps1
 verus --crate-type lib --verify-module concurrent crates/domain/src/lib.rs
 verus verification/concurrency/precedence.rs
+verus verification/concurrency/publication_hook.rs
+verus --cfg rwlock_negative verification/concurrency/publication_hook.rs
 ```
 
-En Windows x64, Verus 0.2026.11.29.f823b28 verificó 10 obligaciones internas del módulo concurrente sin errores con el filtro de módulo. El ensayo independiente de precedencia verificó una obligación sin errores.
+En Windows x64, Verus 0.2026.11.29.f823b28 verificó 10 obligaciones internas del módulo concurrente sin errores con el filtro de módulo. Los ensayos independientes de precedencia y publicación atómica verificaron una obligación cada uno sin errores. El control con `rwlock_negative` devolvió código 1 y el diagnóstico de atomicidad indicado arriba.
