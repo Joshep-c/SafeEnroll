@@ -1,40 +1,125 @@
 # SafeEnroll
 
-Prototipo de matrícula concurrente para talleres extracurriculares de la UNSA. Usa el horario histórico 2026-III, un padrón ficticio y cupos sintéticos. Las matrículas viven en memoria durante la ejecución. La selección de un estudiante de demostración no ofrece autenticación institucional.
+**Matrículas seguras ante solicitudes concurrentes para talleres extracurriculares de la UNSA.** SafeEnroll es un prototipo local que comprueba las reglas de matrícula con [Verus](https://github.com/verus-lang/verus) y conecta el núcleo verificado con una API [Axum](https://github.com/tokio-rs/axum) y una interfaz web.
 
-## Estado del repositorio
+> **Demostración académica:** usa el horario histórico 2026-III, estudiantes ficticios y cupos sintéticos. No autentica estudiantes, no persiste matrículas y no debe usarse para una convocatoria real.
 
-El [plan](docs/pdd-plan.md) registra D1–D10 y vincula los requisitos con P01–P12. Los [contratos y la frontera de confianza](docs/contratos-verus.md) están aprobados. El [registro del toolchain](docs/evidencia-toolchain.md) documenta los controles de Verus y la [evidencia PDD](docs/evidencia-pdd.md) describe qué se verificó y qué queda abierto en P10.
+## Vista previa
 
-Los [resultados finales](docs/resultados-finales.md) reúnen las pruebas, las capturas y las instrucciones de publicación. El [guion](docs/demo.md) permite grabar una demostración de tres minutos.
+| Catálogo | Matrícula y última plaza |
+| --- | --- |
+| <img src="verification/results/browser/01-catalogo.png" alt="Catálogo de talleres SafeEnroll" width="480"> | <img src="verification/results/browser/02-matricula.png" alt="Matrícula y consulta en SafeEnroll" width="480"> |
 
-## Entorno y ejecución
+| Rechazo por falta de cupo | Laboratorio concurrente | Vista móvil |
+| --- | --- | --- |
+| <img src="verification/results/browser/03-sin-cupo.png" alt="Grupo sin cupo disponible" width="320"> | <img src="verification/results/browser/04-laboratorio.png" alt="Comparación del laboratorio de concurrencia" width="320"> | <img src="verification/results/browser/05-movil.png" alt="Interfaz SafeEnroll en pantalla móvil" width="220"> |
 
-Se requiere PowerShell 7, Windows x64 con Visual Studio y las herramientas VC++ x64, o Linux x64 con compilador nativo y `unzip`. Si el checkout aún carece de las herramientas, el script de instalación descarga Rust y Verus en `.tools/` y comprueba la integridad de las descargas.
+Las [cinco capturas](verification/results/browser/) corresponden a una ejecución de navegador con Chromium 158.0.8127.109 y Playwright 1.64.1. La [evidencia JSON](verification/results/browser/ejecucion.json) registra los escenarios, el hash del ejecutable y cero errores de consola.
+
+## Qué puedes probar
+
+- Explorar 287 grupos y 574 sesiones del catálogo histórico de talleres 2026-III.
+- Consultar disponibilidad, elegir un estudiante ficticio y matricularlo.
+- Ver rechazos por cupo agotado, duplicidad, cruce horario o referencias inválidas.
+- Consultar las matrículas del estudiante y observar el comportamiento de reintentos idempotentes.
+- Ejecutar un laboratorio concurrente aislado y compararlo con una referencia vulnerable a sobrecupos.
+
+La aplicación sirve en `http://127.0.0.1:3000/`. Su API local incluye `GET /healthz`, `GET /api/catalog`, `GET /api/students`, `GET /api/students/{student}/enrollments`, `POST /api/enrollments` y `POST /api/lab/run`.
+
+## Stack
+
+| Área | Tecnología fijada o utilizada |
+| --- | --- |
+| Lenguaje y compilación | Rust 1.100.0, Cargo 1.100.0, edición 2024 |
+| Verificación | Verus 0.2026.11.29.f823b28, `vstd`, Z3 4.16.0 y Cargo-Verus |
+| Servidor | Axum 0.8.9, Tokio 1.54.1, Serde; versiones exactas en `Cargo.lock` |
+| Concurrencia | `vstd::rwlock::RwLock`; el núcleo mantiene un modelo de transición secuencial y un historial fantasma |
+| Interfaz | HTML, CSS y JavaScript sin framework |
+| Pruebas de navegador | Chromium 158.0.8127.109 y Playwright 1.64.1 para la ejecución registrada |
+| CI | GitHub Actions en Ubuntu 24.04, con evidencia guardada como artefacto |
+
+## Instalación
+
+Requisitos: Git y PowerShell 7. En Windows se requiere Visual Studio 2022 con las herramientas C++ x64. En Linux x64 se requiere un compilador nativo y `unzip`. El repositorio fija las versiones en `rust-toolchain.toml`; el bootstrap guarda Rust y Verus dentro de `.tools/` y valida el hash SHA-256 del archivo de Verus descargado.
+
+Desde la raíz del repositorio, en PowerShell 7:
 
 ```powershell
-./scripts/toolchain/bootstrap.ps1  # Solo si faltan las herramientas locales
+# Ejecutar una vez en un checkout que todavía no tenga el toolchain local.
+./scripts/toolchain/bootstrap.ps1
+
+# Cargar el Rust y Verus de este repositorio en la sesión actual.
 . ./scripts/toolchain/env.ps1
+
+# Comprobar que Verus acepta el caso correcto y rechaza el control incorrecto.
 ./scripts/toolchain/smoke.ps1
+
+# Descargar dependencias fijadas si no están en la caché local.
+cargo fetch --locked
+```
+
+Si el toolchain ya está disponible en `.tools/`, omite el bootstrap para evitar descargas innecesarias. Para las versiones detectadas y el resultado del smoke check, consulta [evidencia del toolchain](docs/evidencia-toolchain.md).
+
+## Ejecutar la aplicación
+
+Después de cargar el entorno:
+
+```powershell
+. ./scripts/toolchain/env.ps1
 cargo verus build --locked
-cargo test --workspace --locked
 cargo run --locked
 ```
 
-La aplicación usa `http://127.0.0.1:3000/`. Reiniciar el proceso reinicia las matrículas y las resoluciones idempotentes. Para cambiar capacidades antes del arranque configura `SAFEENROLL_CAPACITIES` como un objeto JSON de identificadores de grupo a cupos sintéticos, por ejemplo `{"1":0,"2":60}`. El [extractor del catálogo](data/README.md) reproduce el horario y el padrón desde el PDF histórico.
+Abre `http://127.0.0.1:3000/`. La aplicación se enlaza a loopback. Reiniciar el proceso borra matrículas y claves de reintento porque el estado vive en memoria.
 
-## Arquitectura
+Las capacidades predeterminadas son sintéticas. Puedes establecer cupos por ID de grupo antes de arrancar el servidor:
 
-- `crates/domain` contiene la transición de matrícula, la especificación secuencial, el catálogo validado y el servicio compartido con `vstd::RwLock`. El lock protege tanto la matrícula como las consultas en instantánea.
-- `src` contiene el adaptador Axum/Tokio y el laboratorio. Este crea un servicio independiente por ejecución y compara sus resultados con un control de referencia en memoria.
-- `web` contiene la interfaz de catálogo, matrícula y experimentos. Usa la API local para leer el estado y mostrar los resultados observados.
+```powershell
+$env:SAFEENROLL_CAPACITIES = '{"1":1,"2":60}'
+cargo run --locked
+```
 
-Con el servidor en ejecución, `./scripts/experiments.ps1` ejecuta la serie de experimentos y devuelve los resultados en JSON. `./scripts/mutations.ps1` comprueba la línea base y cambia únicamente copias aisladas bajo `.tools/`.
+El catálogo y el padrón son datos locales versionados; su procedencia y preparación están explicadas en [data/README.md](data/README.md). El grupo 281, Vóley C-2, conserva la etiqueta de observado y está deshabilitado para matrícula.
 
-## Desarrollo
+## Verificación y pruebas
 
-El repositorio adapta los flujos publicados por [Microsoft Research](https://www.microsoft.com/en-us/research/blog/formally-verifying-agent-written-full-stack-web-apps-with-pdd-kit/) y [GitHub Next](https://githubnext.com/projects/pdd-kit/). Para trabajar con Codex, abre la skill de la fase correspondiente.
+Verificar el crate de dominio y compilar la aplicación, ejecutar las pruebas automatizadas y correr los controles de Verus:
 
-- [pdd-plan](skills/pdd-plan/SKILL.md) para intención, contratos y aprobación.
-- [pdd-prove](skills/pdd-prove/SKILL.md) para verificación del código ejecutable, pruebas y mutaciones.
-- [pdd-ship](skills/pdd-ship/SKILL.md) para comprobaciones de CI y evidencia reproducible.
+```powershell
+. ./scripts/toolchain/env.ps1
+cargo verus build --locked --offline
+cargo test --workspace --locked --offline
+verus verification/concurrency/precedence.rs
+verus verification/concurrency/publication_hook.rs
+verus --cfg rwlock_negative verification/concurrency/publication_hook.rs
+```
+
+El último comando debe fallar con el diagnóstico esperado sobre `release_write`; ese rechazo prueba el límite actual de P10. Para ejecutar la suite de cierre (smoke, build, pruebas, controles de concurrencia y mutaciones):
+
+```powershell
+pwsh -NoProfile -File scripts/ci.ps1
+```
+
+Para los escenarios concurrentes, inicia la aplicación en una terminal y, desde otra, ejecuta:
+
+```powershell
+./scripts/experiments.ps1
+```
+
+Para comprobar que los contratos detectan regresiones intencionales, ejecuta las mutaciones sobre copias aisladas bajo `.tools/`:
+
+```powershell
+./scripts/mutations.ps1
+```
+
+Resultados registrados: [11 pruebas automatizadas](docs/evidencia-pdd.md), [10 experimentos](verification/results/experiments-windows.json), [7 mutaciones detectadas](verification/results/mutations-windows.json) y [revisión de navegador](verification/results/browser/ejecucion.json). La [guía de publicación](docs/publicacion.md) explica el workflow y la recuperación del artefacto de CI.
+
+## Estado de las garantías
+
+Las decisiones aprobadas D1–D10 y los contratos P01–P12 están en [plan PDD](docs/pdd-plan.md) y [contratos Verus](docs/contratos-verus.md). Verus reportó 56 verificaciones del crate SafeEnroll y 2.357 de `vstd`, con cero errores. **P10 permanece parcial:** el historial interno y el lema de precedencia se verifican, pero falta demostrar mecánicamente la relación entre la publicación interna de `RwLock` y los intervalos externos de invocación y respuesta. Las pruebas de carga no sustituyen esa demostración. Consulta el [Gap Review](docs/gap-review.md) y los [resultados técnicos](docs/resultados-finales.md) para la matriz, los límites y la evidencia completa.
+
+El proceso no ofrece persistencia, autenticación institucional, equidad FIFO, garantías de progreso ni disponibilidad de producción. El PDD Kit oficial de Microsoft Research y GitHub Next no se instaló ni se afirma haber ejecutado; este repositorio usa workflows locales inspirados en PDD: [pdd-plan](skills/pdd-plan/SKILL.md), [pdd-prove](skills/pdd-prove/SKILL.md) y [pdd-ship](skills/pdd-ship/SKILL.md).
+
+## Contribuir
+
+Antes de modificar el núcleo, lee el plan y los contratos aprobados. Ejecuta el flujo local de `pdd-prove`; no cambies poscondiciones ni supuestos para conseguir una verificación exitosa. Para cerrar el trabajo, sigue [pdd-ship](skills/pdd-ship/SKILL.md). Cambios y evidencias se describen con más detalle en [docs/resultados-finales.md](docs/resultados-finales.md).
