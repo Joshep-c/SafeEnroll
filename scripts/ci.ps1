@@ -53,3 +53,6 @@ try {
 } finally {
     Pop-Location
 }
+
+# The mutation suite ends with an expected Verus rejection; do not leak its native exit code.
+exit 0
