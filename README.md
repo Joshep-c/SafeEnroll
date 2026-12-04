@@ -6,6 +6,8 @@ Prototipo de matrícula concurrente para talleres extracurriculares de la UNSA. 
 
 El [plan](docs/pdd-plan.md) registra D1–D10 y vincula los requisitos con P01–P12. Los [contratos y la frontera de confianza](docs/contratos-verus.md) están aprobados. El [registro del toolchain](docs/evidencia-toolchain.md) documenta los controles de Verus y la [evidencia PDD](docs/evidencia-pdd.md) describe qué se verificó y qué queda abierto en P10.
 
+Los [resultados finales](docs/resultados-finales.md) reúnen las pruebas, las capturas y las instrucciones de publicación. El [guion](docs/demo.md) permite grabar una demostración de tres minutos.
+
 ## Entorno y ejecución
 
 Se requiere PowerShell 7, Windows x64 con Visual Studio y las herramientas VC++ x64, o Linux x64 con compilador nativo y `unzip`. Si el checkout aún carece de las herramientas, el script de instalación descarga Rust y Verus en `.tools/` y comprueba la integridad de las descargas.

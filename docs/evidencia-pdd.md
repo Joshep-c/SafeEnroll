@@ -46,10 +46,10 @@ SafeEnroll conservó los invariantes comprobados en las diez ejecuciones. En el 
 
 `cargo test --workspace --locked --offline` pasó 11 pruebas, con catálogo y padrón, archivos estáticos, rechazo de JSON con campos ajenos, idempotencia, conflicto de clave, bloqueo de Vóley C-2, disponibilidad y aislamiento del laboratorio. `cargo clippy --workspace --all-targets --locked --offline` terminó con avisos de estilo y campos fantasma.
 
-El ensayo manual contra el binario compilado por Cargo-Verus confirmó una matrícula antes de reiniciar y cero al volver a iniciar. La clave utilizada en el proceso anterior volvió a estar disponible en el nuevo proceso. La pérdida real de una respuesta requiere un ensayo específico. La suite usa el router real. La inspección visual en navegador queda pendiente.
+El ensayo manual contra el binario compilado por Cargo-Verus confirmó una matrícula antes de reiniciar y cero al volver a iniciar. La clave utilizada en el proceso anterior volvió a estar disponible en el nuevo proceso. La pérdida real de una respuesta requiere un ensayo específico. La suite usa el router real. La [inspección en Chromium](resultados-finales.md#resultados-reproducibles) complementa estas pruebas.
 
 ## Mutaciones
 
 `scripts/mutations.ps1` compiló siete mutantes aislados y Verus rechazó los siete por postcondiciones incumplidas. La preparación comprueba que cada edición tenga un único anclaje y clasifica por separado los fallos de compilación. Los contratos y el código del checkout se mantuvieron intactos. Los diagnósticos resumidos están en los [resultados de mutaciones](../verification/results/mutations-windows.json). Las mutaciones adicionales de saldo, instantánea y conversión registradas en el plan quedan pendientes.
 
-El [workflow de GitHub Actions](../.github/workflows/verification.yml) ejecuta los controles, la compilación con Cargo-Verus, el lema y las pruebas. La ejecución registrada aquí se realizó en Windows. El job remoto queda pendiente de ejecución.
+El [workflow de GitHub Actions](../.github/workflows/verification.yml) ejecuta los controles, la compilación con Cargo-Verus, el lema, pruebas y las siete mutaciones. La ejecución registrada se realizó en Windows. El bootstrap fija Rust 1.100.0 con `rustc-dev` y `llvm-tools`, necesarios para proveer los artefactos de `rustc_driver` usados por Verus en un runner limpio. El job remoto queda pendiente de ejecución.

@@ -1,6 +1,6 @@
 # Revisión de brechas PDD
 
-Revisión independiente del árbol `2971d24` y de la evidencia versionada, 4 de diciembre de 2026. SafeEnroll tiene un núcleo ejecutable verificado y un MVP local integrado. **P10 sigue parcial.** La correspondencia formal entre el historial de invocaciones y respuestas y los puntos de publicación del candado permanece abierta.
+Revisión independiente con baseline del árbol `2971d24` y revalidaciones posteriores de los cambios de UI/evidencia hasta `2e738cc`, 4 de diciembre de 2026. El cierre volvió a ejecutar pruebas y revisión local de CI; la clasificación de propiedades permanece. SafeEnroll tiene un núcleo ejecutable verificado y un MVP local integrado. **P10 sigue parcial.** La correspondencia formal entre el historial de invocaciones y respuestas y los puntos de publicación del candado permanece abierta.
 
 ## Contratos y ruta de ejecución
 
