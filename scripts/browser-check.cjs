@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { spawn } = require('node:child_process');
+const { createHash } = require('node:crypto');
 const { setTimeout: delay } = require('node:timers/promises');
 const { chromium } = require(process.env.SAFEENROLL_PLAYWRIGHT || 'playwright');
 
@@ -26,7 +27,7 @@ async function enter(page, student) {
 function card(page, title) {
   return page.locator('article.group').filter({has: page.getByRole('heading', {name: title, exact: true})});
 }
-async function run() {
+async function run(binaryHash) {
   await fs.mkdir(output, {recursive: true});
   const browser = await chromium.launch(process.env.SAFEENROLL_BROWSER
     ? {executablePath: process.env.SAFEENROLL_BROWSER} : {});
@@ -99,7 +100,8 @@ async function run() {
     checks.push('Vista a 390 px, sin desborde, con navegación y matrícula');
     assert.deepEqual(consoleErrors, []);
     await fs.writeFile(path.join(output, 'ejecucion.json'), JSON.stringify({
-      browser: browser.version(), checks, console_errors: consoleErrors, laboratory: report,
+      browser: browser.version(), binary_sha256: binaryHash, checks,
+      console_errors: consoleErrors, laboratory: report,
     }, null, 2) + '\n');
     console.log(checks.join('\n'));
   } finally {
@@ -109,6 +111,8 @@ async function run() {
 async function main() {
   const exe = path.resolve(__dirname, '../target/debug/safeenroll' +
     (process.platform === 'win32' ? '.exe' : ''));
+  const binaryHash = process.env.SAFEENROLL_URL ? null :
+    createHash('sha256').update(await fs.readFile(exe)).digest('hex');
   const owned = process.env.SAFEENROLL_URL ? null : spawn(exe, [], {
     env: {...process.env, SAFEENROLL_CAPACITIES: '{"1":1}'},
     windowsHide: true,
@@ -126,7 +130,7 @@ async function main() {
       }
       assert.ok(ready, 'El servidor no respondió');
     }
-    await run();
+    await run(binaryHash);
   } finally {
     owned?.kill();
   }

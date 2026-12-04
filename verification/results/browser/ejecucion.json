@@ -1,5 +1,6 @@
 {
   "browser": "158.0.8127.109",
+  "binary_sha256": "4deab9404fd835300bbd5cdf2f3b70801056e2ef6680b6e77a50366f3561f65d",
   "checks": [
     "Catálogo, padrón, horarios, ambientes, filtros y grupo observado",
     "Alta, consulta, última plaza desde dos pestañas, duplicidad y cruce",
@@ -22,7 +23,7 @@
       "initial_available": 30,
       "final_available": 0,
       "violations": [],
-      "elapsed_ms": 5.0081999999999995
+      "elapsed_ms": 7.3608
     },
     "reference": {
       "requests": 100,
@@ -38,7 +39,7 @@
         "aceptación indebida",
         "ocupación final"
       ],
-      "elapsed_ms": 1.0602
+      "elapsed_ms": 1.0439
     }
   }
 }
