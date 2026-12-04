@@ -1,62 +1,97 @@
-# SafeEnroll · Borrador de intención
+# SafeEnroll · Artefacto de intención del MVP
 
-**Estado:** pendiente de decisiones y aprobación humana. Este borrador sigue el flujo publicado de `pdd-plan` mediante trabajo manual. [Diagnóstico y disponibilidad del kit](diagnostico.md).
+**Estado:** D1–D10 aprobadas por el solicitante en la instrucción de inicio. Los [contratos Verus y la frontera de confianza](contratos-verus.md) requieren aprobación antes de implementar el núcleo. La configuración, el catálogo histórico y los workflows se preparan en paralelo. El [diagnóstico inicial](diagnostico.md) registra la investigación del kit oficial y la procedencia del horario.
+
+SafeEnroll usa una adaptación local mediante Codex del flujo publicado por [Microsoft Research](https://www.microsoft.com/en-us/research/blog/formally-verifying-agent-written-full-stack-web-apps-with-pdd-kit/) y [GitHub Next](https://githubnext.com/projects/pdd-kit/), con [Verus](https://verus-lang.github.io/verus/guide/) para verificar el mismo código de dominio que ejecutará el servidor Axum.
 
 ## Intención y alcance
 
-Permitir que estudiantes elegibles de la UNSA se matriculen en talleres extracurriculares aun cuando varias solicitudes compitan por plazas al mismo tiempo. Una matrícula confirmada representa una plaza efectivamente asignada y respeta las reglas de unicidad y horario. Una solicitud elegible con plaza y sin conflictos debe crear una matrícula si la operación se completa en un estado que satisface esas condiciones. Un resultado «rechazado» por una regla de negocio conserva el estado de matrícula.
+Estudiantes ficticios seleccionan grupos de talleres extracurriculares de la UNSA y reciben una confirmación o el motivo del rechazo. Cuando varias solicitudes compiten por cupos o por las restricciones de un estudiante, cada resultado corresponde a una transición secuencial válida. La demostración incluye consultas de catálogo y matrículas y un laboratorio aislado que ejecuta escenarios de concurrencia con datos sintéticos. El período 2026-III es histórico y la operación es demostrativa. Padrón, cupos y resultados del laboratorio no representan datos institucionales.
 
-El flujo propuesto empieza por la matrícula individual. El catálogo aporta período, taller, grupo y sesiones. En el punto de decisión se evalúan la identidad, elegibilidad, ventana, cupo, unicidad y cruces del mismo estudiante. La respuesta de éxito solo se emite después de confirmar la transacción. Si se pierde la respuesta, la resolución del reintento sigue la decisión D6. Las reglas exactas y los límites que siguen están sujetos a aprobación.
-
-## Tarjetas de decisión
-
-| ID | Decisión pendiente | Propuesta para aprobar | Alternativa e impacto |
-| --- | --- | --- | --- |
-| D1 | ¿Qué identifica al estudiante y quién es elegible? | Usar un identificador institucional estable y el padrón autorizado para el período. Para pruebas usar identidades sintéticas. Confirmar el sistema y responsable del padrón. | Admitir otros colectivos o identidad provisional amplía el padrón y cambia la garantía de unicidad. |
-| D2 | ¿Cuál es el alcance de la unicidad y cuántos talleres puede llevar un estudiante? | Una matrícula activa por estudiante, taller y período. Puede llevar talleres distintos compatibles. Confirmar si hay un máximo institucional por período. | Permitir varios grupos del mismo taller cambia la clave de unicidad. Fijar un máximo total agrega un invariante que debe sostenerse incluso para solicitudes simultáneas a grupos distintos. |
-| D3 | ¿Quién fija los cupos y cómo se asigna la última plaza? | Cupo autorizado por grupo y período. Grupos sin cupo aprobado permanecen cerrados. Gana la primera operación válida que se confirma, sin garantía de orden de llegada. Grupo lleno devuelve un rechazo. | Prioridad o lista de espera requieren un orden explícito y reglas de promoción, incluso ante caídas o empates. |
-| D4 | ¿Qué se considera un cruce? | Comparar todas las sesiones de los grupos del estudiante del mismo período, incluidos bloques virtuales con hora. Usar hora local de Lima e intervalos `[inicio, fin)` y permitir contigüidad sin margen de traslado. | Incorporar horario curricular, feriados, asincronía, traslados o ciclos superpuestos exige fuentes adicionales y modifica el predicado. |
-| D5 | ¿Cómo funcionan la ventana, las bajas y los cambios de catálogo? | Una ventana de matrícula autorizada por período, con inicio inclusivo y cierre exclusivo. Para el primer alcance, solo altas individuales y catálogo publicado fijo mientras se admiten solicitudes. Confirmar fechas de ventana y vigencia. | Baja, cambio de grupo, edición de horarios o reducción de cupos agregan transiciones que deben preservar los mismos invariantes, incluso al ejecutarse con altas concurrentes. |
-| D6 | ¿Qué resultado devuelve un reintento y qué pasa si se pierde la respuesta del servidor? | Reintentar con la misma clave vinculada a identidad y solicitud. Repetir la confirmación original si se confirmó, sin ocupar otra plaza. La misma clave con otro contenido genera conflicto. Confirmar alcance, retención y repetición de rechazos. | Tratar cada reintento como una petición nueva conserva la unicidad pero exige consultar el resultado anterior cuando se desconoce si hubo confirmación. |
-| D7 | ¿Qué fuente valida el horario y el catálogo utilizable? | Usar el PDF como referencia 2026-III, conservar las filas originales y pedir a UPACDR la identidad estable de talleres y grupos, cupos, fechas y confirmación del n.º 281 antes de operar con ese grupo. | Un catálogo institucional validado puede reemplazar el PDF como fuente operativa conservando su procedencia. Confirma también si 2026-III sirve como datos de referencia o como período operativo. |
-| D8 | ¿Dónde deben mantenerse las garantías de concurrencia y durabilidad? | Una base transaccional compartida como autoridad, válida con varias instancias de Axum. Confirmar motor, topología, carga objetivo y el límite de confianza descrito abajo antes de fijar el mecanismo. | Un prototipo de un solo proceso puede verificar un modelo en memoria, con un alcance de recuperación y concurrencia distinto. |
-
-**Registro:** todas las tarjetas están pendientes. Para cada resolución se anotarán opción o texto acordado, responsable y fecha. Antes de implementar, el responsable funcional debe aprobar el plan completo, los contratos derivados y los supuestos de confianza. El flujo publicado pide dos revisiones de la traducción formal antes de la aprobación. Este borrador aún no cuenta con esas revisiones.
-
-## Mapa de intención y trazabilidad
-
-Los identificadores de obligación y prueba son referencias planificadas. Se vincularán a rutas, símbolos y ejecuciones concretas al preparar la especificación y la implementación.
-
-| Requisito e intención | Decisiones | Obligación propuesta para el modelo | Evidencia empírica prevista |
-| --- | --- | --- | --- |
-| R1 · Capacidad. Ningún grupo admite más estudiantes que plazas autorizadas. | D3, D5 | F1 · En cada estado válido, `0 ≤ activas(grupo) ≤ cupo(grupo)`. Una creación ocupa exactamente una plaza de su grupo. | E1 · Varias conexiones e instancias compiten por una plaza. Una sola alta persiste y el saldo coincide con las filas confirmadas. |
-| R2 · Unicidad. Peticiones duplicadas o concurrentes no crean matrículas incompatibles con la clave acordada. | D1, D2, D6 | F2 · Cada clave de unicidad tiene como máximo una matrícula activa. Repetir una operación confirmada no cambia el conjunto de matrículas. | E2 · Solicitudes simultáneas del mismo estudiante, al mismo grupo y a grupos distintos del mismo taller. Reintento tras pérdida de respuesta. |
-| R3 · Consistencia. Una matrícula referencia entidades válidas y su estado coincide con la ocupación registrada. | D1, D3, D5, D7 | F3 · Cada matrícula activa referencia un grupo existente del período y un estudiante reconocido por el modelo. La ocupación es la cardinalidad de las altas activas de cada grupo. Si se persiste un contador, su igualdad con la cardinalidad es un invariante. | E3 · Restricciones y lecturas en la base real, ida y vuelta de identificadores y sesiones y validación contra el catálogo autorizado. |
-| R4 · Atomicidad. Confirmar una matrícula aplica todos sus efectos. Un rechazo confirmado por el servidor conserva el estado de matrícula. | D5, D6, D8 | F4 · Cada creación exitosa aplica una única transición que agrega la matrícula y los efectos asociados modelados. Un rechazo deja el estado de matrícula idéntico. El resultado de idempotencia y la matrícula se confirman en la misma operación cuando aplique. | E4 · Fallos controlados entre escrituras y antes y después de confirmar, reinicio, consulta del resultado durable y repetición. |
-| R5 · Condiciones de carrera. Las solicitudes simultáneas producen resultados compatibles con la misma regla secuencial. | D2, D3, D5, D6, D8 | F5 · Probar para el protocolo modelado que los historiales admitidos de operaciones completadas tienen una linealización que respeta el orden real de invocaciones no superpuestas. Las operaciones pendientes pueden completarse cuando hay efecto confirmado o quedar fuera del historial completado cuando no producen efecto. | E5 · Forzar intercalados de lecturas y escrituras para el último cupo y para dos grupos del mismo estudiante. Comprobar el historial con el motor y aislamiento reales, incluidos reintentos por contención. |
-| R6 · Cruces. Un par de matrículas activas del mismo estudiante respeta la política horaria. | D2, D4, D7 | F6 · Dos bloques válidos del mismo día se cruzan si `inicioA < finB ∧ inicioB < finA`. Dos grupos se cruzan si existe un par de sesiones que cumple ese predicado dentro del alcance temporal aprobado. Ningún estudiante conserva un par activo con cruce. | E6 · Validar sesiones divididas entre páginas, cruce exacto, parcial, por contención y por una sola sesión. Probar igualdad de extremos y la carrera entre altas incompatibles. |
-| R7 · Aceptación. La operación admite solicitudes válidas cuando puede ejecutarlas en condiciones normales. | D1–D6 | F7 · Para una solicitud nueva, si la ventana, elegibilidad, unicidad, horario y cupo se satisfacen en el estado elegido por el protocolo, la transición de negocio crea la matrícula. Si falla alguna condición, la transición rechaza con la razón acordada o aplica el resultado de reintento definido. | E7 · Alta válida disponible, motivos de rechazo observables y reintentos con una clave o un contenido distinto. |
-
-## Modelo candidato y cobertura de la prueba
-
-- Estado abstracto: catálogo validado e indexado por período y grupo, matrículas activas con identidad institucional y, si se aprueba, registro de idempotencia. Cada grupo apunta a su taller y contiene una colección de bloques. Las horas se representan como minutos enteros. Para el alcance semanal propuesto, cada bloque empieza y termina dentro del mismo día con `0 ≤ inicio < fin ≤ 1440`.
-- Transición: definir el resultado para toda solicitud dentro del dominio, incluida la inadmisible. Las precondiciones formales describirán estados alcanzables e integridad de representación. La capacidad, el cruce y la unicidad se verificarán dentro de la transición y quedarán reflejados en sus postcondiciones.
-- Inducción: demostrar que el estado inicial es válido y que cada transición preserva F1–F4 y F6. Para F5, relacionar entradas y resultados observables con operaciones abstractas e identificar el punto de linealización del protocolo concreto. Una prueba del paso secuencial por sí sola deja F5 abierta. F7 obliga a cubrir el caso de éxito. La disponibilidad del servicio, la latencia y el orden justo requieren criterios propios si se incorporan.
-- Protocolo candidato: evaluar el núcleo sobre el estado que la transacción puede confirmar, con protección contra cambios concurrentes del cupo y del conjunto de matrículas del estudiante. Los ámbitos de grupo y estudiante deben protegerse incluso cuando las solicitudes modifican grupos distintos. Demostrar la relación entre el protocolo y el modelo bajo contratos explícitos. Documentar cualquier obligación concreta que siga abierta.
-
-## Supuestos de confianza pendientes de aprobación
-
-| Componente | Contrato requerido y comprobación |
+| ID | Decisión aprobada |
 | --- | --- |
-| Motor de persistencia, driver y adaptador transaccional | Deben ofrecer las lecturas, exclusión o validación de concurrencia, confirmación y reversión que requiere el protocolo. Verificar con el esquema, aislamiento, motor e instancias reales. Una desconexión tras solicitar confirmación puede dejar el resultado desconocido para el cliente. |
-| Axum, extracción de identidad y reloj | Deben proporcionar al núcleo la identidad, grupo y hora correctos y devolver éxito después de la confirmación durable. Probar el router real, identidad, límites de ventana, resultados ambiguos y errores. |
-| Padrón y catálogo autorizado | Deben entregar identificadores y datos validados. Comprobar los cargadores y reconciliar con la fuente institucional, incluidos grupos sin cupo aprobado y discrepancias del PDF. |
-| Toolchain Rust, Verus, Z3 y bibliotecas de especificación | Fijar versiones y reproducir la comprobación en CI. Documentar contratos externos y su cobertura. |
+| D1 | Padrón sintético con códigos estables y únicos. Rechazar códigos inexistentes. |
+| D2 | Una matrícula activa por estudiante, taller y período, incluso si los grupos difieren. |
+| D3 | Cupo configurable por grupo, con 30 como valor sintético predeterminado. La primera operación válida que se aplica atómicamente obtiene el último cupo. El orden FIFO queda fuera del contrato. |
+| D4 | Comparar todos los bloques semanales del mismo día, incluidos los virtuales con horario. Usar intervalos semiabiertos y permitir que un bloque empiece al terminar otro. |
+| D5 | Permitir distintos talleres compatibles, sin tope total inicial. |
+| D6 | Repetir el resultado definitivo ante igualdad de clave, estudiante, período y contenido. La misma clave con otro contenido en su ámbito produce conflicto. Mantener el registro durante la ejecución del proceso y distinguirlo del estado de matrículas. |
+| D7 | Conservar 287 grupos y 574 sesiones del PDF 2026-III con nombres, horarios y ambientes originales. Marcar como observado y deshabilitar para matrícula a Vóley C-2. |
+| D8 | Una instancia con estado en memoria y catálogo inmutable desde el arranque. |
+| D9 | Solo altas. Cancelaciones y cambios de grupo quedan fuera del MVP. |
+| D10 | Selección manual de estudiantes ficticios en la demostración. La selección no autentica a una persona. El prototipo se ejecuta en loopback con datos sintéticos. |
 
-Toda suposición debe vincularse a una obligación y a evidencia, con aprobación visible. Si una limitación de Verus impide cubrir una obligación, se vuelve al plan y se registra la brecha. Los cambios de semántica, cobertura o límite de confianza requieren nueva aprobación. Las pruebas empíricas sustentan el comportamiento observado de la integración.
+La ventana de matrícula que se consideró durante el diagnóstico no forma parte de la demostración histórica. La validez de una solicitud se decide sobre el período cargado, el padrón, el grupo y las restricciones aprobadas. Estos criterios no se usan como precondiciones que impidan especificar las respuestas de rechazo.
 
-## Flujo después de la aprobación
+## Grafo de tareas y responsabilidades
 
-1. **pdd-plan.** Resolver D1–D8 y documentar fuentes. Derivar contratos Verus, revisar su correspondencia con R1–R7 y aprobar intención, especificaciones y base de confianza. Conservar la revisión en un commit propio.
-2. **pdd-prove.** Fijar el entorno y derivar tareas de las obligaciones aprobadas. Implementar el núcleo, el protocolo y su integración real. Comprobar el refinamiento y ejecutar las pruebas de integración. Preparar mutaciones por cláusula relevante, como aceptar sobrecupo, rechazar todas las solicitudes válidas o comprobar solo el primer bloque. Registrar qué cláusula rechaza cada mutación y devolver al plan cualquier brecha de especificación. Versionar por fases con commits independientes.
-3. **pdd-ship.** Incorporar Verus y pruebas de integración a CI como comprobaciones que deben pasar. Entregar un registro por requisito con el contrato, implementación, comando y resultado de prueba formal, evidencia empírica y supuestos o brechas pendientes. Vincular el registro a la revisión de entrega y versionar CI en un commit específico.
+| Tarea | Depende de | Responsable y salida |
+| --- | --- | --- |
+| T1 · Configuración | — | Verificación. Versionar Rust y Verus. Ejecutar un control que pasa y otro que falla por la aserción indicada, y comprobar el arranque HTTP base. |
+| T2 · Catálogo y padrón | D1, D3, D7 | Integración. Extraer filas y sesiones con procedencia, validar datos y preparar códigos ficticios. |
+| T3 · Intención y contratos | D1–D10 | Formal y revisor. Definir P01–P12, traducción formal, TCB, pruebas y mutaciones. Orquestación registra la aprobación humana. |
+| T4 · Núcleo secuencial y aritmética | T1, T3 aprobada | Implementación y formal. Verificar horarios, capacidad, unicidad y transición completa, incluido el registro de idempotencia. |
+| T5 · Servicio concurrente verificable | T4 | Formal. Probar preservación del invariante y refinamiento para el protocolo compartido. Si el mecanismo verificable no alcanza el objetivo, devolver la frontera de confianza a aprobación. |
+| T6 · API e interfaz | T2, T5 | Integración. Usar el servicio verificado, validar cuerpos y catálogo, habilitar consulta y matrícula. |
+| T7 · Experimento y mutaciones | T5, T6 para E2E | Verificación. Ejecutar escenarios controlados, comparar resultados y clasificar mutantes sin cambiar contratos. |
+| T8 · Entrega y CI | T4–T7 | Entrega y revisor. Registrar evidencias, verificar el arranque documentado y configurar CI para impedir entregas con verificación fallida. |
+
+En la primera iteración se separan los commits de plan, datos y configuración. Los commits de implementación, demostraciones y entrega siguen el orden de las dependencias.
+
+## Mapa de intención y matriz de trazabilidad
+
+Las rutas de implementación son destinos previstos. Los símbolos del contrato son los del borrador formal. Se registrarán rutas reales, revisión Git, comando y resultado cuando exista evidencia. Las obligaciones del MVP están pendientes de demostración.
+
+| Obligación | Intención y decisiones | Contrato propuesto | Implementación prevista | Evidencia prevista |
+| --- | --- | --- | --- | --- |
+| P01 · Capacidad | D3. Confirmadas ≤ cupo del grupo. | Invariante global y preservación por alta | Núcleo de dominio | Verus, E1, E2, M1 |
+| P02 · Disponibilidad | D3. Disponibles = cupo − confirmadas. | Consulta exacta y total sobre grupos existentes | Núcleo y consulta API | Verus, E1, E2, M2 |
+| P03 · Unicidad | D2. Un estudiante solo toma un grupo del mismo taller y período. | Unicidad compuesta y transición | Núcleo de dominio | Verus, E3, M3 |
+| P04 · Cruces | D4, D5. Ningún par de grupos del mismo estudiante tiene sesiones superpuestas. | Predicado de solapamiento y cuantificación sobre sesiones | Núcleo de dominio | Verus, E4, M4 |
+| P05 · Aceptación | D1–D7. La solicitud nueva elegible crea exactamente una matrícula. | Éxito si y solo si se cumplen las condiciones en el estado de decisión | Núcleo de dominio | Verus, E1, M5 |
+| P06 · Rechazo | D1–D7. Cada impedimento tiene resultado explícito. | Decisión total para una solicitud bien formada | Núcleo de dominio y traducción HTTP | Verus, E1, E4, E6, M6 |
+| P07 · Atomicidad del estado | D6, D8, D9. Un rechazo no modifica matrículas. | Efectos separados sobre matrículas y registro | Núcleo y servicio | Verus, E5, M6 |
+| P08 · Idempotencia | D6. Misma solicitud devuelve el resultado ya registrado. | Ámbito de clave, comparación de contenido y efectos exactos | Núcleo de dominio | Verus, E5, M7 |
+| P09 · Consistencia | D3, D6–D9. Lecturas coherentes y estado inicial válido. | Invariantes del estado, transición y snapshot | Núcleo y servicio | Verus, E2, E7, M2 |
+| P10 · Concurrencia | D3, D6, D8. Resultados compatibles con el orden secuencial y el tiempo real. | Refinamiento de historiales con puntos de linealización | Servicio concurrente sobre núcleo verificado | Verus del protocolo en el alcance aprobado, E2–E5 |
+| P11 · Aritmética | D3, D4. Rango de horas, cupos y cálculo exacto. | Conversión válida y ausencia de desbordamiento | Carga validada y núcleo | Verus del núcleo, E6, M2 |
+| P12 · Integridad referencial | D1, D2, D7. Matrículas referencian estudiantes y grupos cargados. | Referencias y correspondencia grupo, taller y período | Núcleo, validación de arranque | Verus del núcleo, E6, M6 |
+
+## Pruebas empíricas y mutaciones
+
+| Prueba | Escenario |
+| --- | --- |
+| E1 | Alta válida, repetición de alta sin la clave original, capacidad exacta, sobredemanda y saldo. |
+| E2 | Último cupo y cargas de 100 y 1000 solicitudes con inicio coordinado por barrera en una sola instancia. Estado inicial reproducible y padrón suficiente. Registrar si la corrida de 1000 queda pendiente. |
+| E3 | Mismo estudiante al mismo grupo y a dos grupos distintos del mismo taller. Ejecutar ambos casos en simultáneo con distintas claves. |
+| E4 | Cruce por una sola sesión (grupos 15 y 17), cruces exactos y parciales, una sesión contenida, adyacencia (grupos 1 y 199), distinto día y bloques virtuales. Coordinar con una barrera las solicitudes simultáneas a talleres diferentes que se cruzan. |
+| E5 | Repetición de altas y rechazos, cambio de contenido con la misma clave, claves iguales en ámbitos distintos y dos solicitudes coordinadas por barrera con la misma identidad y clave. Verificar que matrícula y resultado son observables como un solo efecto. |
+| E6 | Carga del PDF transformado y del padrón, grupo 281 deshabilitado, identidad o grupo inexistente y datos HTTP mal formados. Comprobar respuestas y conservación del saldo. |
+| E7 | Arranque con estado vacío, lectura durante contención y reinicio del prototipo. El catálogo vuelve a su estado inicial y las escrituras de la ejecución previa dejan de estar disponibles. |
+
+El laboratorio previsto ejecuta el servicio protegido y un comparador de referencia aislado con estado sintético por corrida, sin reutilizar las matrículas del flujo normal. Registrar por cada brazo la versión, escenario, número de solicitudes, sincronización, confirmadas, rechazadas, cupo configurado, ocupación y disponibilidad iniciales y finales, violaciones y tiempo. La ejecución es evidencia empírica incluso cuando el experimento coincide con la propiedad formal.
+
+| Mutación | Desviación que debe detectar un contrato |
+| --- | --- |
+| M1 | Admitir cuando la cantidad ya llegó al cupo. |
+| M2 | Devolver una disponibilidad distinta de la capacidad menos la ocupación. |
+| M3 | Aplicar unicidad por grupo en vez de por taller y período. |
+| M4 | Omitir una sesión o tratar los extremos contiguos como superpuestos. |
+| M5 | Rechazar toda solicitud nueva elegible. |
+| M6 | Aceptar una referencia inexistente o abrir una plaza al rechazar. |
+| M7 | Sobrescribir la primera resolución ante un conflicto de clave. |
+| M8 | Publicar una matrícula sin su resolución original en el registro. |
+| M9 | Devolver disponibilidad y matrículas tomadas de instantes distintos en una misma consulta. |
+| M10 | Truncar los minutos antes de compararlos. |
+
+Ejecutar las mutaciones en copias aisladas contra los contratos aprobados. Un mutante que compila pero viola una obligación y es rechazado se clasifica como detectado. Un mutante que verifica se registra como superviviente y requiere análisis de equivalencia o de brecha. Un fallo de preparación, importación o compilación ajeno a la obligación se registra como inválido. M8 se dirige a P07–P09, M9 a P09–P10 y M10 a P04 y P11.
+
+## Workflows reutilizables
+
+Los tres puntos de entrada están versionados como skills locales de Codex. Se pueden cargar por ruta desde este checkout. `pdd-plan` pide aprobación del contrato y de la frontera tras dos revisiones. `pdd-prove` verifica el núcleo de producción, los supuestos comprobables y las mutaciones. `pdd-ship` hace que los comandos de verificación y pruebas sean exigibles en CI y entrega evidencia reproducible.
+
+- [pdd-plan](../skills/pdd-plan/SKILL.md)
+- [pdd-prove](../skills/pdd-prove/SKILL.md)
+- [pdd-ship](../skills/pdd-ship/SKILL.md)
+
+Las revisiones de traducción de este borrador cubrieron fidelidad al negocio y no vacuidad. La revisión funcional precisó los errores de formato y la visualización del grupo observado. La revisión formal identificó la relación pendiente entre la publicación real del lock y el historial abstracto de P10.
