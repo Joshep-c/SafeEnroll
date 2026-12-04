@@ -52,7 +52,7 @@ La [revisión de brechas](gap-review.md) conserva clasificación, vacuidad/supue
 | Smoke Verus | `pwsh -NoProfile -File scripts/toolchain/smoke.ps1` | Positivo: 1 verificada, 0 errores. Negativo: 0 verificadas, 1 error en la aserción intencional `negative.rs:5`. |
 | Compilación verificada | `cargo verus build --locked --offline` | `vstd`: 2.357 verificadas; SafeEnroll: 56 verificadas; 0 errores; app compilada. |
 | Pruebas automatizadas | `cargo test --workspace --locked --offline` | 11 aprobadas, 0 fallidas. |
-| CI local integral | `pwsh -NoProfile -File scripts/ci.ps1` | Exit 0: smoke, build, precedencia, hook, rechazo esperado de hook, tests, sintaxis JS y 7 mutaciones. Evidencia en `.tools/ci-evidence/0deab2df-09d9-400d-be52-5ebe6dc7f959/`; la ejecución registró revisión `2e738cc`. |
+| CI local integral | `pwsh -NoProfile -File scripts/ci.ps1` | Exit 0 en el commit `f78753d6b1386d0517487ed05176c1c249acea62`: smoke, build, precedencia, hook, rechazo esperado de hook, tests, sintaxis JS y 7 mutaciones. Evidencia en `.tools/ci-evidence/e625bd74-8375-4f61-9e2d-f24a86d37bfa/`. |
 | Experimentos | `./scripts/experiments.ps1` con servidor disponible | 10 escenarios: cupo exacto 30/30; sobredemanda 30/100 y 30/1.000; último cupo 1 de 2; duplicado, grupos del taller y cruce rechazados; contiguos aceptados; reintento con dos éxitos y una matrícula. Ninguna violación protegida observada. [JSON](../verification/results/experiments-windows.json). |
 | Mutation Check | `./scripts/mutations.ps1` | 7/7 detectados formalmente, 0 supervivientes, todos los mutantes compilaron; las obligaciones incumplidas incluyen postcondiciones. No se ejecutaron mutaciones pendientes del plan. [JSON](../verification/results/mutations-windows.json). |
 | Navegador | `node scripts/browser-check.cjs` | Chromium 158.0.8127.109, Playwright 1.64.1; catálogo, matrícula en pestañas concurrentes, último cupo, duplicidad, cruce, laboratorio aislado y 390 px; cero errores de consola. [Registro](../verification/results/browser/ejecucion.json). |
@@ -85,3 +85,6 @@ La aplicación no guarda matrículas entre reinicios, no integra padrón o ident
 | `2971d24` | CI inicial. |
 | `77d0531`, `2e738cc` | Navegador, capturas y relación con ejecutable. |
 | `1a6de81` | Ensayo P10 y Gap Review. |
+| `ef2dd43` | Componentes Verus fijados y CI local completo con artefactos. |
+| `2213fcc` | Publicación condicionada a autorización y exclusión de secretos locales. |
+| `f78753d` | Informe consolidado, matriz de trazabilidad y guion de demostración. |
